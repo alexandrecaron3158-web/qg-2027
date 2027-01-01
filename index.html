@@ -1,1 +1,218 @@
+
 <!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QG 2027</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 25px;
+  background: #101114;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+header { margin-bottom: 30px; }
+h1 { font-size: 34px; margin-bottom: 5px; }
+.muted { color: #92949e; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+.card {
+  background: #1c1e24;
+  border: 1px solid #30333b;
+  border-radius: 15px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.pillar { font-size: 28px; }
+h2 { font-size: 19px; }
+.stat { font-size: 30px; font-weight: bold; }
+.progress {
+  height: 9px;
+  background: #353740;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.bar {
+  height: 100%;
+  width: 0%;
+  background: #78a9ff;
+  transition: .2s;
+}
+.habit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #33343b;
+}
+.habit input {
+  width: 19px;
+  height: 19px;
+  accent-color: #78a9ff;
+}
+button {
+  background: #78a9ff;
+  color: #101114;
+  border: 0;
+  padding: 12px 17px;
+  border-radius: 9px;
+  font-weight: bold;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>QG 2027</h1>
+  <p class="muted">Mon année. Mes objectifs. Ma progression.</p>
+</header>
+
+<div class="grid">
+  <div class="card">
+    <div class="pillar">💪</div>
+    <h2>Santé physique</h2>
+    <p class="muted">Force • Mobilité • Nutrition</p>
+  </div>
+  <div class="card">
+    <div class="pillar">🧠</div>
+    <h2>Santé mentale</h2>
+    <p class="muted">Lecture • Journal • Gratitude</p>
+  </div>
+  <div class="card">
+    <div class="pillar">💰</div>
+    <h2>Finances</h2>
+    <p class="muted">Réduction des dettes • Épargne</p>
+  </div>
+  <div class="card">
+    <div class="pillar">👨‍👧‍👧</div>
+    <h2>Famille</h2>
+    <p class="muted">Présence • Moments de qualité</p>
+  </div>
+  <div class="card">
+    <div class="pillar">🎯</div>
+    <h2>Discipline</h2>
+    <p class="muted">Habitudes • Consistance</p>
+  </div>
+  <div class="card">
+    <div class="pillar">📚</div>
+    <h2>Développement</h2>
+    <p class="muted">Apprentissage • Lecture</p>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Mon suivi quotidien</h2>
+  <p class="muted">Coche tes habitudes chaque jour.</p>
+  <div class="stat" id="count">0 / 10</div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div id="habits"></div>
+  <button onclick="resetDay()">Réinitialiser aujourd'hui</button>
+</div>
+
+<div class="card">
+  <h2>Mes engagements 2027</h2>
+  <p>Prendre soin de ma santé physique et mentale.</p>
+  <p>Être un père présent et engagé.</p>
+  <p>Améliorer ma situation financière.</p>
+  <p>Construire de bonnes habitudes, un jour à la fois.</p>
+</div>
+
+<script>
+(function () {
+  const names = [
+    "Entraînement",
+    "10 minutes de mobilité",
+    "30 minutes de marche",
+    "Alimentation équilibrée",
+    "2 litres d'eau",
+    "7 à 9 heures de sommeil",
+    "Lecture quotidienne",
+    "Journal quotidien",
+    "3 gratitudes",
+    "Zéro gambling"
+  ];
+
+  const key = "qg2027-habits";
+  const today = new Date().toLocaleDateString("fr-CA");
+
+  let allData = {};
+  try {
+    allData = JSON.parse(localStorage.getItem(key)) || {};
+  } catch (e) {
+    allData = {};
+  }
+
+  if (!Array.isArray(allData[today])) {
+    allData[today] = [];
+  }
+
+  const container = document.getElementById("habits");
+
+  function save() {
+    localStorage.setItem(key, JSON.stringify(allData));
+  }
+
+  function render() {
+    container.innerHTML = "";
+
+    names.forEach(function (name, index) {
+      const label = document.createElement("label");
+      label.className = "habit";
+
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = allData[today].includes(index);
+
+      checkbox.addEventListener("change", function () {
+        if (checkbox.checked) {
+          if (!allData[today].includes(index)) {
+            allData[today].push(index);
+          }
+        } else {
+          allData[today] = allData[today].filter(function (item) {
+            return item !== index;
+          });
+        }
+
+        save();
+        updateProgress();
+      });
+
+      const span = document.createElement("span");
+      span.textContent = name;
+
+      label.appendChild(checkbox);
+      label.appendChild(span);
+      container.appendChild(label);
+    });
+
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const total = allData[today].length;
+    document.getElementById("count").textContent = total + " / 10";
+    document.getElementById("bar").style.width = (total * 10) + "%";
+  }
+
+  window.resetDay = function () {
+    if (confirm("Réinitialiser les habitudes aujourd'hui ?")) {
+      allData[today] = [];
+      save();
+      render();
+    }
+  };
+
+  render();
+})();
+</script>
+
+</body>
+</html>
