@@ -50,7 +50,7 @@ a { color: #8ab4ff; text-decoration: none; }
 
 <div class="card">
 <h2>🧠 Santé mentale</h2>
-<p>Lecture • Journal • Gratitude</p>
+<p>Lecture • Journal • Gratitude</p>index.html
 </div>
 
 <div class="card">
